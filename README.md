@@ -4,7 +4,7 @@
 **Status:** Verified — Lean 4 (`v4.36.0`, `0 errors, 0 warnings, 0 sorry`, `LEAN_EXIT_CODE=0`)
 
 ## Main Theorem
-> **Theorem:** Let $x_1, \dots, x_k > 1$ be odd integers (not necessarily prime), and let $G(x) = \operatorname{diag}(x_1, \dots, x_k) - \mathbf{1}\mathbf{1}^T$.
+> **Theorem:** Let $x_1, \dots, x_k > 1$ be odd integers (not necessarily prime), and let $G(x) = \mathrm{diag}(x_1, \dots, x_k) - \mathbf{1}\mathbf{1}^T$.
 > 1. **Improper Znám ($\sum_{i=1}^k \frac{1}{x_i} + \frac{1}{\prod x_i} = 1$):** $G(x)$ is an **even positive-definite unimodular lattice** ($\det = +1$), forcing
 >    $$k \equiv 0 \pmod 8 \qquad \text{and} \qquad k \ge 16$$
 >    unconditionally ($G(x) \cong E_8 \oplus E_8$ or $D_{16}^+$ and $3 \mid \prod x_i$ at $k = 16$), and **$k \ge 32$** whenever $3 \nmid \prod x_i$.
