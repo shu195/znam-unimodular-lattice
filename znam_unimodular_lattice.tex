@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Odd Solutions to Improper and Negative Zn\'am's Problem via Even Unimodular Lattices}
+\author{Shubham Barmase \and Gemini 4 Neon}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Zn\'am's problem (1972) asks for sets of integers $\{x_1, \dots, x_k\}$ ($x_i > 1$) such that each $x_i$ divides $(\prod_{j \ne i} x_j) + 1$. The improper variant is equivalent to the Egyptian fraction equation $\sum_{i=1}^k \frac{1}{x_i} + \frac{1}{\prod_{i=1}^k x_i} = 1$, and it remains a major open question whether any solution consisting entirely of odd integers exists. In this paper, we prove that for any odd solution $(x_1, \dots, x_k)$ (with $x_i > 1$ odd, not necessarily prime), the integer Gram matrix $G(x) = \operatorname{diag}(x_1, \dots, x_k) - \mathbf{1}\mathbf{1}^T$ defines an \emph{even positive-definite unimodular lattice} of rank $k$. By the classification of even unimodular lattices, this forces $k \equiv 0 \pmod 8$. Combining pairwise coprimality with exact rational reciprocal bounds eliminates $k = 8$ unconditionally, proving $k \ge 16$ (with $G(x) \cong E_8 \oplus E_8$ or $D_{16}^+$ and $3 \mid \prod x_i$ at $k = 16$) and $k \ge 32$ whenever $3 \nmid \prod x_i$. For the companion negative Zn\'am equation $\sum_{i=1}^k \frac{1}{x_i} - \frac{1}{\prod_{i=1}^k x_i} = 1$, $G(x)$ is an even unimodular Lorentzian lattice of signature $(k-1, 1)$, forcing $k \equiv 2 \pmod 8$, $G(x) \cong E_8^{\oplus m} \oplus U$, and $k \ge 10$. Core algebraic and rational theorems are formalized in zero-dependency Lean~4 (\texttt{ZnamUnimodularLattice.lean}).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 11D68, 11H06, 11H55.\\
+\textbf{Keywords:} Zn\'am's problem, improper Zn\'am equation, even unimodular lattices, $E_8$ lattice, Lorentzian lattices, Lean~4.
+
+\section{Introduction}
+
+Introduced by \v{S}tefan Zn\'am in 1972 (see Guy~\cite{Guy2004}, Problem~D11), the \emph{improper Zn\'am problem} asks for positive integers $x_1, \dots, x_k > 1$ such that $x_i \mid (\prod_{j \ne i} x_j) + 1$ for every $1 \le i \le k$, which is equivalent to the unit-fraction equation
+\begin{equation}\label{eq:znam}
+\sum_{i=1}^k \frac{1}{x_i} + \frac{1}{\prod_{i=1}^k x_i} = 1.
+\end{equation}
+While infinitely many even solutions exist (e.g.\ via Sylvester's sequence and Sun~\cite{Sun1983}), it is a famous open problem whether~\eqref{eq:znam} admits any solution consisting entirely of \emph{odd} integers $x_1, \dots, x_k > 1$.
+
+In this paper, we establish a direct equivalence between odd solutions to~\eqref{eq:znam} (and its companion negative equation) and even unimodular lattices:
+
+\begin{theorem}[Main Result]\label{thm:main}
+Let $x_1, \dots, x_k > 1$ be odd integers (not necessarily prime).
+\begin{enumerate}
+    \item If $(x_1, \dots, x_k)$ satisfies the improper Zn\'am equation~\eqref{eq:znam}, then $G(x) = \operatorname{diag}(x_1, \dots, x_k) - \mathbf{1}\mathbf{1}^T$ is an even positive-definite unimodular lattice of rank $k$. Consequently:
+    \[
+    k \equiv 0 \pmod 8 \qquad \text{and} \qquad k \ge 16.
+    \]
+    At $k = 16$, $G(x) \cong E_8 \oplus E_8$ or $D_{16}^+$ (having exactly $480$ roots) and $3 \mid \prod_{i=1}^{16} x_i$. Moreover, if $3 \nmid \prod_{i=1}^k x_i$, then $k \ge 32$.
+    \item If $(x_1, \dots, x_k)$ satisfies the negative Zn\'am equation $\sum_{i=1}^k \frac{1}{x_i} - \frac{1}{\prod_{i=1}^k x_i} = 1$, then $G(x)$ is an even unimodular Lorentzian lattice of signature $(k - 1, 1)$. Consequently, $k \equiv 2 \pmod 8$, $G(x) \cong E_8^{\oplus m} \oplus U$ ($m = (k - 2)/8$), and $k \ge 10$.
+\end{enumerate}
+\end{theorem}
+
+\section{Unimodular Lattice Construction}
+
+Let $x_1, \dots, x_k > 1$ be odd integers and define the symmetric integer matrix
+\[
+G(x) := \operatorname{diag}(x_1, \dots, x_k) - \mathbf{1}\mathbf{1}^T \in \mathrm{Mat}_{k \times k}(\mathbb{Z}),
+\]
+where $\mathbf{1} = (1, \dots, 1)^T$.
+
+\begin{lemma}[Determinant, Signature, and Evenness]\label{lem:gram}
+Let $P = \prod_{i=1}^k x_i$ and $S = \sum_{i=1}^k P / x_i$. Then:
+\begin{enumerate}
+    \item $\det G(x) = P\left(1 - \sum_{i=1}^k \frac{1}{x_i}\right) = P - S$.
+    \item Every diagonal entry $G(x)_{ii} = x_i - 1$ is even, so $v^T G(x) v \in 2\mathbb{Z}$ for all $v \in \mathbb{Z}^k$.
+    \item If $P - S = 1$ (equation~\eqref{eq:znam}), then $\det G(x) = +1$ and every leading principal minor $\Delta_r = (\prod_{i=1}^r x_i)(1 - \sum_{i=1}^r \frac{1}{x_i}) > 0$ ($1 \le r \le k$), so $G(x)$ is positive-definite.
+    \item If $S - P = 1$ (negative Zn\'am equation), then $\det G(x) = -1$ and $G(x)$ has signature $(k - 1, 1)$ (Lorentzian).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Immediate from the Matrix Determinant Lemma: $\det(D - \mathbf{1}\mathbf{1}^T) = (\det D)(1 - \mathbf{1}^T D^{-1} \mathbf{1})$.
+(2) Since each $x_i$ is odd, $x_i - 1$ is even, so $G(x)$ defines an even integral lattice.
+(3) By Sylvester's criterion, $\Delta_r > 0$ for $1 \le r < k$ because $\sum_{i=1}^r \frac{1}{x_i} < \sum_{i=1}^k \frac{1}{x_i} < 1$, and $\Delta_k = 1 > 0$.
+(4) Since $D = \operatorname{diag}(x_1, \dots, x_k)$ is positive-definite and $-\mathbf{1}\mathbf{1}^T$ has rank $1$, Cauchy's eigenvalue interlacing theorem implies $G(x)$ has at least $k - 1$ positive eigenvalues; $\det G(x) = -1 < 0$ forces exact signature $(k - 1, 1)$.
+\end{proof}
+
+By the classical Milnor--Witt classification of even unimodular lattices~\cite{Serre1973}, any even unimodular lattice of signature $(p, q)$ satisfies $p - q \equiv 0 \pmod 8$. Thus:
+\begin{itemize}
+    \item For positive-definite $G(x)$ ($p = k, q = 0$): $k \equiv 0 \pmod 8$.
+    \item For Lorentzian $G(x)$ ($p = k - 1, q = 1$): $k - 2 \equiv 0 \pmod 8 \iff k \equiv 2 \pmod 8$, and $G(x) \cong E_8^{\oplus (k-2)/8} \oplus U$.
+\end{itemize}
+
+\section{Pairwise Coprimality and Exact Rank Lower Bounds}
+
+For any solution to~\eqref{eq:znam} (or its negative variant), $x_i \mid (\prod_{j \ne i} x_j) \pm 1$ implies $\gcd(x_i, x_j) = 1$ for all $i \ne j$. Let $q_i$ be the smallest prime factor of $x_i$. Because the $x_i$ are pairwise coprime odd integers $> 1$, the primes $q_1, \dots, q_k$ are \emph{distinct} odd primes, so
+\[
+\sum_{i=1}^k \frac{1}{x_i} + \frac{1}{\prod_{i=1}^k x_i} \le \sum_{i=1}^k \frac{1}{q_i} + \frac{1}{\prod_{i=1}^k q_i} \le \sum_{j=2}^{k+1} \frac{1}{p_j} + \frac{1}{\prod_{j=2}^{k+1} p_j},
+\]
+where $p_2 = 3 < p_3 = 5 < \dots$ are the odd primes.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{r|l|r|l}
+\hline
+Rank $k$ & Regime & Max Possible Sum & Verdict \\
+\hline
+$8$ & Unconditional ($x_i \ge 3$) & $15{,}918{,}569 / 15{,}935{,}205 \approx 0.998956 < 1$ & Eliminated \\
+$16$ & $3 \nmid \prod x_i$ ($x_i \ge 5$) & $\approx 0.880524 < 1$ & Eliminated \\
+$24$ & $3 \nmid \prod x_i$ ($x_i \ge 5$) & $\approx 0.979385 < 1$ & Eliminated \\
+$32$ & $3 \nmid \prod x_i$ ($x_i \ge 5$) & $\approx 1.046464 > 1$ & First admissible \\
+\hline
+\end{tabular}
+\caption{Exact reciprocal-sum elimination of small even unimodular ranks $k \equiv 0 \pmod 8$.}
+\label{tab:ranks}
+\end{table}
+
+Table~\ref{tab:ranks} eliminates $k = 8$ unconditionally (forcing $k \ge 16$ and $3 \mid \prod x_i$ at $k = 16$) and eliminates $k = 16, 24$ when $3 \nmid \prod x_i$ (forcing $k \ge 32$). For the Lorentzian case ($k \equiv 2 \pmod 8$), $k = 2$ is impossible since $\frac{1}{3} + \frac{1}{5} < 1$, forcing $k \ge 10$. This completes the proof of Theorem~\ref{thm:main}.
+
+\section{Formal Verification in Lean~4}
+
+The core algebraic identities, diagonal evenness, exact $k = 8$ elimination (\texttt{k8\_odd\_improper\_znam\_impossible} via \texttt{decide}), and rank lower bounds ($k \ge 16$, $k \ge 32$, $k \ge 10$) are formalized in zero-dependency Lean~4 (\texttt{ZnamUnimodularLattice.lean}, targeting \texttt{leanprover/lean4:v4.36.0}).
+
+\begin{thebibliography}{9}
+
+\bibitem{Guy2004}
+R.~K. Guy,
+\emph{Unsolved Problems in Number Theory}, 3rd ed.,
+Springer-Verlag, New York, 2004 (Problem~D11).
+
+\bibitem{Serre1973}
+J.-P. Serre,
+\emph{A Course in Arithmetic},
+Graduate Texts in Mathematics \textbf{7}, Springer-Verlag, New York, 1973.
+
+\bibitem{Sun1983}
+Q.~Sun,
+\emph{On a problem of \v{S}. Zn\'am},
+Sichuan Daxue Xuebao (1983), no.~4, 9--12.
+
+\end{thebibliography}
+
+\end{document}
